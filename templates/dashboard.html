@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .provider-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .provider-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 8px; margin-bottom: 10px; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h2>Welcome, {{ username }}</h2>
+
+    <p><strong>Purchase Status:</strong> {{ "Purchased" if has_purchased else "Not Purchased" }}</p>
+
+    {% if bearer_token %}
+        <p><strong>Your Bearer Token:</strong> {{ bearer_token }}</p>
+    {% endif %}
+    <p><strong>Your API Key (use this as Auth Key in frontend):</strong> {{ api_key }}</p>
+
+    {% if not has_purchased %}
+        <form action="/users/user/purchase" method="post">
+            <input type="hidden" name="user_id" value="{{ user_id }}">
+            <button type="submit">Purchase Access</button>
+        </form>
+    {% endif %}
+
+    <h3>AI Provider Configuration</h3>
+    <form action="/users/user/save-provider-keys" method="post">
+        <input type="hidden" name="user_id" value="{{ user_id }}">
+        
+        <div class="provider-section">
+            <h4>AI Service Providers</h4>
+            {% for provider in providers %}
+            <div class="provider-group">
+                <label for="{{ provider.name }}_key">{{ provider.display_name }} API Key:</label>
+                <input type="password" 
+                       id="{{ provider.name }}_key" 
+                       name="{{ provider.name }}_key" 
+                       value="{{ provider_configs[provider.name] }}"
+                       placeholder="Enter your {{ provider.display_name }} API key">
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit">Save Provider Keys</button>
+    </form>
+
+    <h3>Service Information</h3>
+    <p>Your account has access to the following services:</p>
+    <ul>
+        <li>Text Generation (textgen)</li>
+        <li>Text-to-Speech (tts)</li>
+        <li>Speech-to-Text (stt)</li>
+    </ul>
+    
+    <p><strong>Usage Example:</strong></p>
+    <pre>
+// For Google services (default)
+{
+    "service": "textgen",
+    "input_data": {
+        "prompt": "Hello, how are you?"
+    }
+}
+
+// For other providers
+{
+    "service": "textgen",
+    "input_data": {
+        "provider": "openai",  // or anthropic, xai
+        "model": "gpt-4",      // optional
+        "prompt": "Hello, how are you?"
+    }
+}
+    </pre>
+</body>
+</html>

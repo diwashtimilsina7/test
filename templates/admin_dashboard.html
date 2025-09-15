@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        table { border-collapse: collapse; width: 80%; margin-bottom: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        button { padding: 5px 10px; cursor: pointer; }
+        .provider-badge { 
+            display: inline-block; 
+            background: #e9ecef; 
+            padding: 2px 8px; 
+            border-radius: 12px; 
+            font-size: 12px; 
+            margin: 2px;
+        }
+    </style>
+</head>
+<body>
+<h1>Admin Panel</h1>
+
+<h2>Users</h2>
+<table>
+    <tr>
+        <th>Username</th>
+        <th>Auth Key</th>
+        <th>Assigned Services</th>
+        <th>Configured Providers</th>
+        <th>Actions</th>
+    </tr>
+    {% for user in users %}
+    <tr>
+        <td>{{ user.username }}</td>
+        <td>{{ user.api_key }}</td>
+        <td>
+            {% for service in user.services %}
+                {{ service.name }}<br>
+            {% endfor %}
+        </td>
+        <td>
+            {% for config in user.provider_configs %}
+                <span class="provider-badge">{{ config.provider.name }}</span>
+            {% endfor %}
+        </td>
+        <td>
+            <form action="/admin/remove-user/{{ user.id }}" method="post" onsubmit="return confirm('Delete this user?');">
+                <button type="submit">Remove User</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="/admin/add-user">Add User</a>
+
+<h2>Services</h2>
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Assigned Users</th>
+        <th>Supported Providers</th>
+        <th>Actions</th>
+    </tr>
+    {% for service in services %}
+    <tr>
+        <td>{{ service.name }}</td>
+        <td>{{ service.description }}</td>
+        <td>
+            {% for user in service.users %}
+                {{ user.username }}<br>
+            {% endfor %}
+        </td>
+        <td>
+            {% for provider_service in service.provider_services %}
+                <span class="provider-badge">{{ provider_service.provider.name }}</span>
+            {% endfor %}
+        </td>
+        <td>
+            <form action="/admin/remove-service/{{ service.id }}" method="post" onsubmit="return confirm('Delete this service?');">
+                <button type="submit">Remove Service</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="/admin/add-service">Add Service</a>
+
+<h2>AI Providers</h2>
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Display Name</th>
+        <th>Status</th>
+        <th>Supported Services</th>
+    </tr>
+    {% for provider in providers %}
+    <tr>
+        <td>{{ provider.name }}</td>
+        <td>{{ provider.display_name }}</td>
+        <td>{{ "Active" if provider.is_active else "Inactive" }}</td>
+        <td>
+            {% for provider_service in provider.provider_services %}
+                <span class="provider-badge">{{ provider_service.service.name }}</span>
+            {% endfor %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+<a href="/admin/service-providers">Add Service</a>
+</body>
+</html>
